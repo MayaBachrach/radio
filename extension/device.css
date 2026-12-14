@@ -143,3 +143,8 @@ aside small{border-radius:2px;color:var(--accent-glow);background:var(--lcd);pad
 body.popup:not(.mini){width:780px;height:540px;margin:0;overflow:hidden}
 body.popup:not(.mini) #device{grid-template-columns:46% 1fr}
 body.popup:not(.mini) #visual{display:flex}
+
+/* Panel titles sit above the chrome rim and clear of its rounded corners. */
+#eq header,#info header{z-index:3;padding:0 clamp(12px,2.2cqh,24px);transform:translateY(2px)}
+.credits bdi{display:block;min-width:0;flex:1}
+@media(max-width:420px){.credits bdi{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}.credits small{align-self:flex-start}}
