@@ -48,15 +48,15 @@ async function command(type,value){
   try {display(popup?await chrome.runtime.sendMessage({target:'service-worker',type,value}):await receiver.command(type,value));}
   catch(error) { console.error('MAYU audio command failed',error); $('status').textContent='Try play again'; }
 }
-$('play').onclick=()=>command(state.status==='Playing'?'pause':'play');
+$('play').onclick=()=>command(state.status==='Playing'||state.status==='Tuning'?'pause':'play');
 $('quieter').onclick=()=>command('volume',Math.max(0,state.volume-.1));
 $('louder').onclick=()=>command('volume',Math.min(1,state.volume+.1));
 let saved=.7;
 $('mute').onclick=()=>{if(state.volume){saved=state.volume;command('volume',0);}else command('volume',saved);};
 $('volume').oninput=e=>command('volume',Number(e.target.value));
-$('eq').oninput=e=>{receiver.levels[e.target.dataset.band]=Number(e.target.value);receiver.applyEQ();};
-$('bypass').onclick=e=>{receiver.equalized=!receiver.equalized;e.target.textContent=receiver.equalized?'ON':'OFF';e.target.setAttribute('aria-pressed',receiver.equalized);receiver.applyEQ();};
-$('flat').onclick=()=>{receiver.levels.fill(0);document.querySelectorAll('[data-band]').forEach(x=>x.value=0);receiver.applyEQ();};
+$('eq').oninput=e=>{if(!receiver)return;receiver.levels[e.target.dataset.band]=Number(e.target.value);receiver.applyEQ();};
+$('bypass').onclick=e=>{if(!receiver)return;receiver.equalized=!receiver.equalized;e.target.textContent=receiver.equalized?'ON':'OFF';e.target.setAttribute('aria-pressed',receiver.equalized);receiver.applyEQ();};
+$('flat').onclick=()=>{if(!receiver)return;receiver.levels.fill(0);document.querySelectorAll('[data-band]').forEach(x=>x.value=0);receiver.applyEQ();};
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('visual').requestFullscreen();
 if(!document.fullscreenEnabled)$('full').hidden=true;
 if(native){

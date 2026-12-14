@@ -1,5 +1,6 @@
 /* Clock-selected playlist playback: every listener joins approximately the same point. */
 const MAYU_PUBLIC_ROOT='https://mayabachrach.github.io/radio/';
+const MAYU_SCRIPT_BASE=new URL('../',document.currentScript?.src||location.href).href;
 const MAYU_DEMO={epoch:1795046400,tracks:[{src:'generated:elevator',title:'Elevator To Nowhere',artist:'MAYU ET AL.',duration:40}]};
 function mayuBroadcast(config,now=new Date()){
  const locate=(tracks,elapsed,playlist='demo')=>{
@@ -49,7 +50,7 @@ class Receiver {
     this.levels = Array(10).fill(0);
     this.equalized = true;
     this.config=MAYU_DEMO;
-    this.base=(location.protocol==='chrome-extension:'||location.protocol==='file:')?MAYU_PUBLIC_ROOT:new URL('../',document.currentScript?.src||location.href).href;
+    this.base=(location.protocol==='chrome-extension:'||location.protocol==='file:')?MAYU_PUBLIC_ROOT:MAYU_SCRIPT_BASE;
     this.ready=this.loadStation();
     setInterval(()=>this.loadStation().catch(()=>{}),60000);
     this.currentSource='';this.currentTrack=null;this.wantPlayback=false;this.syncing=null;
@@ -61,7 +62,7 @@ class Receiver {
     if ('mediaSession' in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({title:'MAYU ET AL.',artist:'Synchronized demo'});
       navigator.mediaSession.setActionHandler('play', () => this.command('play').catch(()=>{}));
-      navigator.mediaSession.setActionHandler('pause', () => this.media.pause());
+      navigator.mediaSession.setActionHandler('pause', () => this.command('pause').then(()=>this.change(this.state())));
     }
   }
   state() { return {status:this.status, volume:this.volume, position:this.media.currentTime}; }
@@ -89,14 +90,17 @@ class Receiver {
     this.currentTrack=track;
     if(changed){
       this.currentSource=source;this.media.src=source;this.media.load();
-      await new Promise((resolve,reject)=>{
-        if(this.media.readyState>=1)return resolve();
-        const cleanup=()=>{this.media.removeEventListener('loadedmetadata',ready);this.media.removeEventListener('error',failed);};
-        const ready=()=>{cleanup();resolve();};
-        const failed=()=>{cleanup();reject(Error('Unable to load '+track.title));};
-        this.media.addEventListener('loadedmetadata',ready,{once:true});
-        this.media.addEventListener('error',failed,{once:true});
-      });
+      try{
+        await new Promise((resolve,reject)=>{
+          if(this.media.readyState>=1)return resolve();
+          const cleanup=()=>{clearTimeout(timer);this.media.removeEventListener('loadedmetadata',ready);this.media.removeEventListener('error',failed);};
+          const ready=()=>{cleanup();resolve();};
+          const failed=()=>{cleanup();reject(Error('Unable to load '+track.title));};
+          const timer=setTimeout(()=>{cleanup();reject(Error('Timed out loading '+track.title));},20000);
+          this.media.addEventListener('loadedmetadata',ready,{once:true});
+          this.media.addEventListener('error',failed,{once:true});
+        });
+      }catch(e){this.currentSource='';throw e;}
       if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:track.title||'MAYU ET AL.',artist:track.artist||'Independent radio'});
     }
     const drift=Math.abs(this.media.currentTime-selection.offset);
