@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 25
     environment:
       name: github-pages
-      url: https://mayabachrach.github.io/radio/studio.html
+      url: https://mayabachrach.github.io/radio/studio/
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,7 +69,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ISSUE_NUMBER=$(python -c 'import json,os;print(json.load(open(os.environ["GITHUB_EVENT_PATH"]))["issue"]["number"])')
-          gh issue comment "$ISSUE_NUMBER" --body "✅ MAYU ET AL.: הפלייליסט נכנס ללוח השידורים. [לוח השידורים](https://mayabachrach.github.io/radio/studio.html)"
+          gh issue comment "$ISSUE_NUMBER" --body "✅ MAYU ET AL.: הפלייליסט נכנס ללוח השידורים. [לוח השידורים](https://mayabachrach.github.io/radio/studio/)"
           gh issue close "$ISSUE_NUMBER"
       - name: Explain failed processing
         if: failure()
