@@ -43,6 +43,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: dist
+          pattern: MAYU-*
           merge-multiple: true
       - name: Publish GitHub release
         env:
