@@ -23,18 +23,22 @@ function clockFace(value){
  return '<span class="digits" role="img" aria-label="'+value+'">'+digits.join('')+'</span>';
 }
 $('device').innerHTML='<div class="rack">'+panel('player','MAYU ET AL.',`
- <div class="readout"><div class="lcd mainlcd">${transmission}<div class="data"><div class="clock" id="clock"></div><img class="station-legend" src="${popup?'':'extension/'}lcd-legend.png" alt="Independent Radio"></div><aside><small>DEMO</small><strong id="status" role="status">Standby</strong>${meter}</aside></div>
+ <div class="readout"><div class="lcd mainlcd">${transmission}<div class="data"><div class="clock" id="clock"></div><img class="station-legend" src="${popup?'':'extension/'}lcd-legend.png" alt="Independent Radio"></div><aside><small id="badge">RADIO</small><strong id="status" role="status">Standby</strong>${meter}</aside></div>
  <div class="volume-rail"><label for="volume">VOL</label><input id="volume" type="range" min="0" max="1" step=".01"><output id="level"></output></div></div>
  <footer class="transport"><div class="transport-well">${round('play','Play','play')}${round('mute','Mute','speaker')}</div><div class="rocker">${round('quieter','Lower volume','less')}${round('louder','Raise volume','more')}</div>
  ${native?'<button id="size">Mini</button><button id="pin" hidden>Pin</button>':'<i class="vent"></i>'}</footer>`)+
  panel('eq','EQUALIZER',`<div class="eq-tools"><button id="bypass" aria-pressed="true">ON</button><i class="mesh"></i><button id="flat">Reset</button></div>
  <div class="equalizer"><div class="scale"><span>+12 dB</span><span>0 dB</span><span>−12 dB</span></div><div class="bands">${bands.map((f,i)=>'<label><input type="range" min="-12" max="12" value="0" aria-label="'+f+' Hz gain" data-band="'+i+'"><span>'+f+'</span></label>').join('')}</div></div>`)+
- panel('info','RADIO INFO','<div class="lcd infolcd">'+transmission+'<div class="credits"><div><small>NOW:</small><bdi dir="auto">Maya</bdi></div><div><small>NEXT:</small><bdi dir="auto">Friends Mix</bdi></div></div>'+meter+'</div><footer class="info-foot"><i class="grooves"></i><i class="vent"></i></footer>')+'</div>'+
+ panel('info','RADIO INFO','<div class="lcd infolcd">'+transmission+'<div class="credits"><div><small>NOW:</small><bdi dir="auto" id="now">Tuning…</bdi></div><div><small>NEXT:</small><bdi dir="auto" id="next">—</bdi></div></div>'+meter+'</div><footer class="info-foot"><i class="grooves"></i><i class="vent"></i></footer>')+'</div>'+
  panel('visual','VISUALIZATION','<div class="scope"><canvas aria-label="Turquoise visualization"></canvas></div><footer class="scope-foot"><i class="mode-lamp">'+icon('wave')+'</i><i class="grooves"></i><i class="vent"></i>'+round('full','Toggle visualization fullscreen','full')+'</footer>');
 let state = {status:'Standby',volume:.7,position:0};
 function display(s){
   if (!s || s.error) { $('status').textContent=s?.error?'Unavailable':'Standby';return;}
-  const changed=s.status!==state.status;state=s;if(changed)document.dispatchEvent(new Event('receiver-state')); const playing=s.status==='Playing';
+  const changed=s.status!==state.status;state=s;if(changed)document.dispatchEvent(new Event('receiver-state'));const playing=s.status==='Playing';
+  if(s.now){
+    for(const id of ['now','next'])if($(id).textContent!==s[id]){$(id).textContent=s[id];$(id).title=s[id];}
+    $('badge').textContent=s.demo?'DEMO':playing?'ON AIR':'RADIO';
+  }
   $('status').textContent=s.status; const time=String(Math.floor((s.position||0)/60)).padStart(2,'0')+':'+String(Math.floor(s.position||0)%60).padStart(2,'0');
   if($('clock').dataset.value!==time){$('clock').innerHTML=clockFace(time);$('clock').dataset.value=time;}
   document.body.classList.toggle('playing',playing);

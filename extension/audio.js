@@ -73,7 +73,19 @@ class Receiver {
       navigator.mediaSession.setActionHandler('pause', () => this.command('pause').then(()=>this.change(this.state())));
     }
   }
-  state() { return {status:this.status, volume:this.volume, position:this.media.currentTime, levels:[...this.levels], equalized:this.equalized}; }
+  state() { return {...this.lineup(), status:this.status, volume:this.volume, position:this.media.currentTime, levels:[...this.levels], equalized:this.equalized}; }
+  // What the station is playing right now and what follows it, whether or not we are tuned in.
+  lineup(){
+    const now=mayuBroadcast(this.config);
+    if(!now)return{};
+    const label=t=>[t.title,t.artist].filter(Boolean).join(' · ');
+    let at=Date.now()+(Number(now.track.duration)-now.offset+.5)*1000,next=mayuBroadcast(this.config,new Date(at));
+    // A one-song playlist repeats; show the next different song instead.
+    for(let hour=0;hour<24&&next?.track.src===now.track.src;hour++){
+      at=(Math.floor(at/3600000)+1)*3600000+1000;next=mayuBroadcast(this.config,new Date(at));
+    }
+    return{now:label(now.track),next:next&&next.track.src!==now.track.src?label(next.track):label(now.track),demo:now.track.src==='generated:elevator'};
+  }
   async loadStation(){
     const cloud=typeof MAYU_API==='string'&&MAYU_API;
     for(const root of cloud?[MAYU_API,this.base]:[this.base]){
