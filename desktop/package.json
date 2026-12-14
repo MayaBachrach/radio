@@ -1,12 +1,31 @@
 {
   "name": "mayu-radio",
-  "version": "1.0.0",
+  "productName": "MAYU ET AL.",
+  "version": "1.1.0",
+  "description": "MAYU ET AL. friends radio player",
+  "author": "Maya Bachrach",
   "private": true,
   "main": "main.cjs",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "stage": "node stage.cjs",
+    "dist": "node stage.cjs && electron-builder --publish never",
+    "dist:win": "node stage.cjs && electron-builder --win --publish never"
   },
   "devDependencies": {
-    "electron": "^42.0.0"
+    "electron": "^42.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "io.github.mayabachrach.radio",
+    "productName": "MAYU ET AL.",
+    "artifactName": "MAYU-ET-AL-${version}-${os}-${arch}.${ext}",
+    "directories": { "app": "build/app", "output": "dist", "buildResources": "build-resources" },
+    "icon": "../extension/icon512.png",
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "shortcutName": "MAYU ET AL." },
+    "portable": { "artifactName": "MAYU-ET-AL-${version}-${os}-${arch}-portable.${ext}" },
+    "mac": { "target": ["dmg"], "category": "public.app-category.music" },
+    "linux": { "target": ["AppImage"], "category": "Audio" }
   }
 }

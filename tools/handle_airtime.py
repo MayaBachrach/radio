@@ -115,7 +115,7 @@ def save_schedule(station, request, tracks):
         "durationMinutes": 60, "playlist": slug
     })
     station["schedule"] = sorted(
-        new, key=lambda s: (min(s.get("days", [0])), s.get("start", "00:00"))
+        new, key=lambda s: (min(s.get("days") or [0]), s.get("start", "00:00"))
     )
     return station
 

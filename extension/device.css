@@ -138,3 +138,8 @@ aside small{border-radius:2px;color:var(--accent-glow);background:var(--lcd);pad
   .station-page #device { grid-template-columns: minmax(0, 1fr); }
   .station-page #visual { display: none; }
 }
+
+/* Extension popup: the website rack at the largest size Chrome allows a popup. */
+body.popup:not(.mini){width:780px;height:540px;margin:0;overflow:hidden}
+body.popup:not(.mini) #device{grid-template-columns:46% 1fr}
+body.popup:not(.mini) #visual{display:flex}

@@ -42,21 +42,29 @@ function display(s){
   $('volume').value=s.volume; $('level').textContent=Math.round(s.volume*100)+'%';
   $('mute').innerHTML=icon(s.volume?'speaker':'silent'); $('mute').setAttribute('aria-label',s.volume?'Mute':'Unmute'); $('mute').title=s.volume?'Mute':'Unmute';
   $('volume').style.setProperty('--volume',Math.round(s.volume*100)+'%');
+  if(Array.isArray(s.levels)&&!$('eq').contains(document.activeElement)){eq={levels:[...s.levels],equalized:s.equalized!==false};showEQ();}
 }
 const receiver = popup ? null : new Receiver(display);
 async function command(type,value){
   try {display(popup?await chrome.runtime.sendMessage({target:'service-worker',type,value}):await receiver.command(type,value));}
   catch(error) { console.error('MAYU audio command failed',error); $('status').textContent='Try play again'; }
 }
-$('play').onclick=()=>command(state.status==='Playing'?'pause':'play');
+$('play').onclick=()=>command(state.status==='Playing'||state.status==='Tuning'?'pause':'play');
 $('quieter').onclick=()=>command('volume',Math.max(0,state.volume-.1));
 $('louder').onclick=()=>command('volume',Math.min(1,state.volume+.1));
 let saved=.7;
 $('mute').onclick=()=>{if(state.volume){saved=state.volume;command('volume',0);}else command('volume',saved);};
 $('volume').oninput=e=>command('volume',Number(e.target.value));
-$('eq').oninput=e=>{receiver.levels[e.target.dataset.band]=Number(e.target.value);receiver.applyEQ();};
-$('bypass').onclick=e=>{receiver.equalized=!receiver.equalized;e.target.textContent=receiver.equalized?'ON':'OFF';e.target.setAttribute('aria-pressed',receiver.equalized);receiver.applyEQ();};
-$('flat').onclick=()=>{receiver.levels.fill(0);document.querySelectorAll('[data-band]').forEach(x=>x.value=0);receiver.applyEQ();};
+// The EQ lives with the audio: in the page itself, or in the extension's offscreen document.
+let eq={levels:Array(10).fill(0),equalized:true};
+function showEQ(){
+  document.querySelectorAll('[data-band]').forEach(x=>{if(document.activeElement!==x)x.value=eq.levels[x.dataset.band]??0;});
+  $('bypass').textContent=eq.equalized?'ON':'OFF';$('bypass').setAttribute('aria-pressed',eq.equalized);
+}
+function sendEQ(){showEQ();if(receiver){receiver.levels=[...eq.levels];receiver.equalized=eq.equalized;receiver.applyEQ();}else command('eq',eq);}
+$('eq').oninput=e=>{if(e.target.dataset.band==null)return;eq.levels[e.target.dataset.band]=Number(e.target.value);sendEQ();};
+$('bypass').onclick=()=>{eq.equalized=!eq.equalized;sendEQ();};
+$('flat').onclick=()=>{eq.levels.fill(0);sendEQ();};
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('visual').requestFullscreen();
 if(!document.fullscreenEnabled)$('full').hidden=true;
 if(native){
@@ -103,6 +111,7 @@ function startScope(canvas) {
    ctx.globalCompositeOperation='screen';
    const horizon=h*.755;
    if(live && receiver?.analyser)receiver.analyser.getByteFrequencyData(bins);
+   else if(live && remoteBins)bins.set(remoteBins);
    const count=Math.min(84,Math.max(48,Math.floor(w/6))),step=w/count,bar=step*.69;
    for(let i=0;i<count;i++){
      const u=i/count,shape=.28+.72*Math.abs(Math.sin(11*u+.6)*Math.cos(4*u));
@@ -161,4 +170,9 @@ function startScope(canvas) {
  document.addEventListener('visibilitychange',wake);
  document.addEventListener('receiver-state',wake);
 }
-if(!popup)startScope(document.querySelector('canvas'));
+let remoteBins=null;
+if(popup)setInterval(async()=>{
+  if(document.hidden||state.status!=='Playing')return;
+  try{const r=await chrome.runtime.sendMessage({target:'service-worker',type:'spectrum'});if(Array.isArray(r?.bins))remoteBins=Uint8Array.from(r.bins);}catch(_){}
+},70);
+startScope(document.querySelector('canvas'));
