@@ -1,0 +1,12 @@
+name = "mayu-radio"
+main = "index.js"
+compatibility_date = "2026-06-01"
+
+[vars]
+# The schedule already published with the site; copied over on the first upload.
+SEED_STATION_URL = "https://mayabachrach.github.io/radio/station.json"
+ALLOWED_ORIGIN = "*"
+
+[[r2_buckets]]
+binding = "MUSIC"
+bucket_name = "mayu-radio"

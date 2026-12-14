@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#061f25"><title>MAYU ET AL. · Upload</title>
+<link rel="icon" href="../extension/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./studio.css">
+</head>
+<body><div class="wrap">
+<header class="mast"><a href="../" class="brand">MAYU <span>ET AL.</span></a><span class="mast-status"><i class="led"></i> UPLOAD</span></header>
+<main><section class="panel" aria-labelledby="title"><div class="section-head"><h2 id="title">להעלות שירים לשידור</h2></div>
+<form id="upload">
+<label for="code">קוד החברים</label><input type="password" id="code" required autocomplete="current-password">
+<label for="curator">השם שלך</label><input type="text" id="curator" maxlength="48" required>
+<label for="name">שם הפלייליסט</label><input type="text" id="name" maxlength="72" required>
+<label for="day">יום</label><select id="day"></select>
+<label for="hour">שעה (שעון ישראל)</label><select id="hour"></select>
+<label for="files">קובצי MP3 (עד 30, עד 15MB כל אחד)</label><input type="file" id="files" accept=".mp3,audio/mpeg" multiple required>
+<label class="checkline"><input type="checkbox" id="replace"><span>להחליף פלייליסט שכבר משובץ לשעה הזאת</span></label>
+<label class="checkline"><input type="checkbox" id="rights" required><span>אני מאשר/ת שיש לי הרשאה לשתף ולשדר את ההקלטות האלה.</span></label>
+<button class="submit" type="submit" id="send">העלאה <span>↗</span></button>
+<p class="hint" id="status" role="status"></p>
+</form></section></main></div>
+<script src="../extension/config.js"></script><script src="./upload.js"></script></body></html>

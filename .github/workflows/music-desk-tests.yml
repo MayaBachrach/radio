@@ -4,6 +4,7 @@ on:
     paths:
       - 'studio.html'
       - 'studio/**'
+      - 'worker/**'
       - 'tools/**'
       - 'tests/**'
       - 'extension/audio.js'
@@ -27,6 +28,8 @@ jobs:
       - name: Verify Javascript syntax
         run: |
           node --check studio/studio.js
+          node --check studio/upload.js
+          node tests/test_cloud.mjs
           node --check extension/audio.js
       - name: Validate workflow YAML
         run: |
