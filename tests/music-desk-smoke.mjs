@@ -5,7 +5,8 @@ import {readFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 const root=process.cwd(),types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'};
 const server=createServer(async(req,res)=>{
- const target=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+ let target=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+ if(new URL(req.url,'http://localhost').pathname.endsWith('/'))target=path.join(target,'index.html');
  if(!target.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
  try{res.setHeader('content-type',types[path.extname(target)]||'application/octet-stream');res.end(await readFile(target));}
  catch{res.writeHead(404);res.end();}
@@ -17,7 +18,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message));
  page.on('dialog',d=>d.accept());
  await page.route('**/station.json?*',r=>r.fulfill({json:{name:'MAYU ET AL.',playlists:{friends:{name:'Friends Mix',tracks:[{src:'media/a.mp3',duration:90}]}},schedule:[{days:[0],start:'20:00',durationMinutes:60,playlist:'friends'}]}}));
- await page.goto('http://127.0.0.1:'+server.address().port+'/studio.html');
+ await page.goto('http://127.0.0.1:'+server.address().port+'/studio/');
  await page.locator('#slots .slot').first().waitFor();
  assert.equal(await page.locator('#days button').count(),7);
  assert.equal(await page.locator('#slots .slot').count(),24);

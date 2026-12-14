@@ -1,26 +1,26 @@
 {
   "name": "MAYU ET AL.",
   "short_name": "MAYU ET AL.",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "../",
+  "scope": "../",
   "display": "standalone",
   "background_color": "#052226",
   "theme_color": "#bed0df",
   "icons": [
     {
-      "src": "extension/icon192.png",
+      "src": "icon192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "extension/icon512.png",
+      "src": "icon512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "extension/maskable512.png",
+      "src": "maskable512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -33,10 +33,10 @@
     {
       "name": "Music desk",
       "short_name": "Desk",
-      "url": "./studio.html",
+      "url": "../studio/",
       "icons": [
         {
-          "src": "extension/icon192.png",
+          "src": "icon192.png",
           "sizes": "192x192"
         }
       ]

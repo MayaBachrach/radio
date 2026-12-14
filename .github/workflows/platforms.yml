@@ -60,7 +60,7 @@ jobs:
       - run: npm install --no-save playwright@1.56.1
       - run: npx playwright install chromium
       - run: mkdir artifacts
-      - run: node scripts/platform-smoke.cjs
+      - run: node tests/platform-smoke.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

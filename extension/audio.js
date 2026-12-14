@@ -2,11 +2,19 @@
 const MAYU_PUBLIC_ROOT='https://mayabachrach.github.io/radio/';
 const MAYU_SCRIPT_BASE=new URL('../',document.currentScript?.src||location.href).href;
 const MAYU_DEMO={epoch:1795046400,tracks:[{src:'generated:elevator',title:'Elevator To Nowhere',artist:'MAYU ET AL.',duration:40}]};
+// Same seed, same order: every listener shuffles identically without talking to a server.
+function mayuShuffle(list,seed){
+ let h=2166136261;for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}
+ const random=()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296;};
+ const out=[...list];for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
+ return out;
+}
 function mayuBroadcast(config,now=new Date()){
- const locate=(tracks,elapsed,playlist='demo')=>{
+ const locate=(tracks,elapsed,playlist='demo',started=0)=>{
    const total=tracks.reduce((s,t)=>s+Number(t.duration||0),0);
    if(!Number.isFinite(total)||total<=0)return null;
    let at=((elapsed%total)+total)%total;
+   if(config.shuffle)tracks=mayuShuffle(tracks,playlist+':'+started+':'+Math.floor(elapsed/total));
    for(const track of tracks){if(at<Number(track.duration))return {track,offset:at,playlist};at-=Number(track.duration);}
    return {track:tracks[0],offset:0,playlist};
  };
@@ -30,7 +38,7 @@ function mayuBroadcast(config,now=new Date()){
          if(!selected||age<selected.age||(age===selected.age&&slot.durationMinutes!=null&&!selected.explicit))selected={age,playlist:slot.playlist,explicit:slot.durationMinutes!=null};
        }
      }
-     if(selected)return locate(config.playlists[selected.playlist].tracks,selected.age,selected.playlist);
+     if(selected)return locate(config.playlists[selected.playlist].tracks,selected.age,selected.playlist,Math.floor(now.getTime()/1000)-selected.age);
    }
    const fallback=config.playlists[config.fallbackPlaylist];
    if(fallback?.tracks?.length)return locate(fallback.tracks,now.getTime()/1000-Number(config.epoch||0),config.fallbackPlaylist);
@@ -67,13 +75,16 @@ class Receiver {
   }
   state() { return {status:this.status, volume:this.volume, position:this.media.currentTime, levels:[...this.levels], equalized:this.equalized}; }
   async loadStation(){
-    try{
-      const response=await fetch(new URL('station.json',this.base),{cache:'no-store'});
-      if(!response.ok)throw Error('station.json HTTP '+response.status);
-      const value=await response.json();
-      if(!mayuBroadcast(value)?.track?.src)throw Error('Invalid station');
-      this.config=value;
-    }catch(e){console.warn('MAYU radio: retaining last station config (demo if unavailable)',e);}
+    const cloud=typeof MAYU_API==='string'&&MAYU_API;
+    for(const root of cloud?[MAYU_API,this.base]:[this.base]){
+      try{
+        const response=await fetch(new URL('station.json',root),{cache:'no-store'});
+        if(!response.ok)throw Error('station.json HTTP '+response.status);
+        const value=await response.json();
+        if(!mayuBroadcast(value)?.track?.src)throw Error('Invalid station');
+        this.config=value;this.mediaRoot=root;return;
+      }catch(e){console.warn('MAYU radio: could not load station from '+root,e);}
+    }
   }
   async sync(force=false){
     if(this.syncing)return this.syncing;
@@ -85,7 +96,7 @@ class Receiver {
     const selection=mayuBroadcast(this.config);
     if(!selection)throw Error('No playable radio tracks');
     const track=selection.track;
-    const source=track.src==='generated:elevator'?window.makeElevatorAudioUrl():new URL(track.src,this.base).href;
+    const source=track.src==='generated:elevator'?window.makeElevatorAudioUrl():new URL(track.src,this.mediaRoot||this.base).href;
     const changed=source!==this.currentSource;
     this.currentTrack=track;
     if(changed){

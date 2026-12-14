@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://mayabachrach.github.io/radio/"><b>▶ Listen now</b></a> ·
-  <a href="https://mayabachrach.github.io/radio/studio.html">Music desk</a> ·
+  <a href="https://mayabachrach.github.io/radio/studio/">Music desk</a> ·
   <a href="https://github.com/MayaBachrach/radio/releases">Desktop app</a>
 </p>
 
@@ -19,7 +19,7 @@
 
 ## Get your playlist on air
 
-1. Open the [music desk](https://mayabachrach.github.io/radio/studio.html), pick a day and hour (Israel time) and paste a Spotify playlist link.
+1. Open the [music desk](https://mayabachrach.github.io/radio/studio/), pick a day and hour (Israel time) and paste a Spotify playlist link.
 2. It opens a pre-filled GitHub issue — press **Submit new issue**.
 3. Collaborators go straight through; anyone else waits for Maya to comment `/approve`.
 4. A GitHub Action imports up to 20 songs, adds them to the schedule and redeploys the site. Listeners pick up the change within a minute.
@@ -30,14 +30,15 @@
 
 ```
 index.html          the player (website + phone app)
-studio.html         the music desk booking page   → studio/
+studio/             music desk and upload page
 station.json        the schedule: playlists, tracks and weekly time slots
 sw.js               offline cache for the phone app
+worker/             Cloudflare upload service (see worker/README.md)
 extension/          shared player UI + audio engine, also the Chrome extension
 desktop/            Electron wrapper → Windows / Mac / Linux installers
 tools/              Python: import a Spotify playlist, publish MP3s, handle airtime issues
 media/              published MP3s
-tests/  scripts/    unit tests and browser smoke tests (run in GitHub Actions)
+tests/              unit tests and browser smoke tests
 ```
 
 ## Develop

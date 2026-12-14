@@ -44,7 +44,7 @@
   }
   async function load(){
     try{
-      const response=await fetch("./station.json?refresh="+Date.now(),{cache:"no-store"});
+      const response=await fetch("../station.json?refresh="+Date.now(),{cache:"no-store"});
       if(!response.ok)throw Error("HTTP "+response.status);
       station=await response.json();loadError=false;
       $("scheduleStatus").textContent="שעות בשעון ישראל. רעננו את הדף כדי לראות שיבוצים חדשים.";

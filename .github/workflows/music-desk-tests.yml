@@ -2,14 +2,14 @@ name: Validate MAYU music desk
 on:
   push:
     paths:
-      - 'studio.html'
       - 'studio/**'
+      - 'worker/**'
       - 'tools/**'
       - 'tests/**'
       - 'extension/audio.js'
       - '.github/workflows/airtime.yml'
       - '.github/workflows/music-desk-tests.yml'
-      - 'scripts/music-desk-smoke.mjs'
+      - 'tests/music-desk-smoke.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +27,8 @@ jobs:
       - name: Verify Javascript syntax
         run: |
           node --check studio/studio.js
+          node --check studio/upload.js
+          node tests/test_cloud.mjs
           node --check extension/audio.js
       - name: Validate workflow YAML
         run: |
@@ -42,7 +44,7 @@ jobs:
       - name: Install Playwright
         run: npm install --no-save playwright@1.56.1
       - name: Exercise booking interface in Chromium
-        run: node scripts/music-desk-smoke.mjs
+        run: node tests/music-desk-smoke.mjs
       - name: Save desktop and mobile screenshots
         if: always()
         uses: actions/upload-artifact@v4

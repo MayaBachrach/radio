@@ -30,7 +30,7 @@ app.whenReady().then(()=>{
  win.on('close',e=>{if(!quitting){e.preventDefault();win.hide();}});
  tray=new Tray(nativeImage.createFromPath(asset(process.platform==='darwin'?'icon16.png':'icon32.png')));tray.setToolTip('MAYU ET AL.');
  tray.on('click',show);
- tray.setContextMenu(Menu.buildFromTemplate([{label:'Show player',click:show},{label:'Music desk',click:()=>shell.openExternal('https://mayabachrach.github.io/radio/studio.html')},{type:'separator'},{label:'Quit',click:()=>{quitting=true;app.quit();}}]));
+ tray.setContextMenu(Menu.buildFromTemplate([{label:'Show player',click:show},{label:'Music desk',click:()=>shell.openExternal('https://mayabachrach.github.io/radio/studio/')},{type:'separator'},{label:'Quit',click:()=>{quitting=true;app.quit();}}]));
  ipcMain.handle('resize',()=>{mini=!mini;if(mini){bounds=win.getBounds();win.setSize(360,208);win.setResizable(false);}else{win.setResizable(true);if(bounds)win.setBounds(bounds);}shapeMiniWindow();win.setAlwaysOnTop(mini&&pinned);win.webContents.send('mode',mini);});
  ipcMain.handle('pin',()=>{pinned=!pinned;win.setAlwaysOnTop(mini&&pinned);return pinned;});
 });
