@@ -3,8 +3,7 @@ on:
   push:
     paths:
       - 'studio.html'
-      - 'studio.css'
-      - 'studio.js'
+      - 'studio/**'
       - 'tools/**'
       - 'tests/**'
       - 'extension/audio.js'
@@ -27,7 +26,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Verify Javascript syntax
         run: |
-          node --check studio.js
+          node --check studio/studio.js
           node --check extension/audio.js
       - name: Validate workflow YAML
         run: |

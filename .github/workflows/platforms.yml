@@ -1,37 +1,62 @@
-name: Package and test radio clients
-on: [push, workflow_dispatch]
+name: Build desktop app and Chrome extension
+on:
+  push:
+    tags: ['v*']
+    paths-ignore: ['media/**', 'station.json']
+  pull_request:
+  workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
-  windows:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run dist
+        working-directory: desktop
+      - name: Package Chrome extension
+        if: runner.os == 'Linux'
+        run: cd extension && zip -qr ../desktop/dist/MAYU-Chrome.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MAYU-${{ runner.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*.AppImage
+            desktop/dist/MAYU-Chrome.zip
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "MAYU ET AL. $GITHUB_REF_NAME" --generate-notes
+  smoke:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
+      - run: npm ci
         working-directory: desktop
-      - run: npx --no-install install-electron
-        working-directory: desktop
-      - name: Assemble portable Windows player
-        shell: pwsh
-        run: |
-          $bundle = "desktop/node_modules/electron/dist"
-          $app = "$bundle/resources/app"
-          New-Item -Type Directory "$app/desktop" -Force
-          Copy-Item index.html $app
-          Copy-Item extension "$app/extension" -Recurse
-          Copy-Item desktop/*.cjs "$app/desktop"
-          '{"name":"mayu-radio","version":"1.0.0","main":"desktop/main.cjs"}' | Set-Content "$app/package.json"
-          Rename-Item "$bundle/electron.exe" "MAYU ET AL.exe"
-          Compress-Archive "$bundle/*" MAYU-Windows.zip
-          Rename-Item "$bundle/MAYU ET AL.exe" electron.exe
-          Compress-Archive extension/* MAYU-Chrome.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: MAYU-clients
-          path: MAYU-*.zip
       - run: npm install --no-save playwright@1.56.1
       - run: npx playwright install chromium
       - run: mkdir artifacts
