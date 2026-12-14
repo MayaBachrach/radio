@@ -1,23 +1,30 @@
 {
   "manifest_version": 3,
   "name": "MAYU ET AL.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minimum_chrome_version": "116",
   "permissions": [
     "offscreen"
   ],
   "icons": {
-    "128": "icon192.png"
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
   },
   "action": {
     "default_title": "MAYU ET AL.",
     "default_popup": "popup.html",
-    "default_icon": "icon192.png"
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png"
+    }
   },
   "background": {
     "service_worker": "background.js"
   },
   "host_permissions": [
     "https://mayabachrach.github.io/*"
-  ]
+  ],
+  "description": "MAYU ET AL. friends radio \u2014 keeps playing after the popup closes."
 }

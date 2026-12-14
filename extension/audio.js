@@ -65,7 +65,7 @@ class Receiver {
       navigator.mediaSession.setActionHandler('pause', () => this.command('pause').then(()=>this.change(this.state())));
     }
   }
-  state() { return {status:this.status, volume:this.volume, position:this.media.currentTime}; }
+  state() { return {status:this.status, volume:this.volume, position:this.media.currentTime, levels:[...this.levels], equalized:this.equalized}; }
   async loadStation(){
     try{
       const response=await fetch(new URL('station.json',this.base),{cache:'no-store'});
@@ -134,6 +134,14 @@ class Receiver {
       localStorage.setItem('volume',this.volume);
     }else if(type==='state'){
       await this.ready;
+    }else if(type==='eq'){
+      if(Array.isArray(value?.levels))this.levels=value.levels.slice(0,10).map(v=>Math.max(-12,Math.min(12,Number(v)||0)));
+      if(typeof value?.equalized==='boolean')this.equalized=value.equalized;
+      this.applyEQ();
+    }else if(type==='spectrum'){
+      const bins=new Uint8Array(1024);
+      if(this.analyser&&!this.media.paused)this.analyser.getByteFrequencyData(bins);
+      return {bins:Array.from(bins)};
     }
     return this.state();
   }
