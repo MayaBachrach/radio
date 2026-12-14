@@ -24,6 +24,7 @@
     "icon": "../extension/icon512.png",
     "win": { "target": ["nsis", "portable"] },
     "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "shortcutName": "MAYU ET AL." },
+    "portable": { "artifactName": "MAYU-ET-AL-${version}-${os}-${arch}-portable.${ext}" },
     "mac": { "target": ["dmg"], "category": "public.app-category.music" },
     "linux": { "target": ["AppImage"], "category": "Audio" }
   }
